@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Secure Cloud Document Sharing System — Upload & share encrypted documents with AES-256, ECDH key exchange, and SHA-256 integrity verification.">
+  <title>SecureVault — Encrypted Document Sharing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ===================== PARTICLES BG ===================== -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- ===================== HEADER ===================== -->
+  <header id="app-header" class="hidden">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <span class="logo-text">Secure<span class="accent">Vault</span></span>
+      </div>
+      <nav id="main-nav">
+        <button class="nav-btn active" data-view="dashboard" id="nav-dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </button>
+        <button class="nav-btn" data-view="upload" id="nav-upload">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload
+        </button>
+        <button class="nav-btn" data-view="security-demo" id="nav-security">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Security Demo
+        </button>
+      </nav>
+      <div class="header-actions">
+        <span id="user-greeting" class="user-greeting"></span>
+        <button id="btn-logout" class="btn-small btn-ghost">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== AUTH VIEW ===================== -->
+  <main id="view-auth" class="view">
+    <div class="auth-container">
+      <div class="auth-card glass-card">
+        <div class="auth-logo">
+          <div class="logo-icon large">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h1>Secure<span class="accent">Vault</span></h1>
+          <p class="subtitle">End-to-end encrypted document sharing</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="auth-tabs">
+          <button class="tab active" id="tab-login" data-tab="login">Sign In</button>
+          <button class="tab" id="tab-register" data-tab="register">Create Account</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="form-login" class="auth-form">
+          <div class="input-group">
+            <label for="login-username">Username</label>
+            <input type="text" id="login-username" placeholder="Enter username" required autocomplete="username">
+          </div>
+          <div class="input-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" placeholder="Enter password" required autocomplete="current-password">
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" id="btn-login">
+            <span class="btn-text">Sign In</span>
+            <span class="btn-loader hidden"></span>
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="form-register" class="auth-form hidden">
+          <div class="input-group">
+            <label for="register-username">Username</label>
+            <input type="text" id="register-username" placeholder="Choose a username" required autocomplete="username">
+          </div>
+          <div class="input-group">
+            <label for="register-password">Password</label>
+            <input type="password" id="register-password" placeholder="Choose a password" required autocomplete="new-password">
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" id="btn-register">
+            <span class="btn-text">Create Account & Generate Keys</span>
+            <span class="btn-loader hidden"></span>
+          </button>
+          <p class="auth-note">🔑 An ECC key pair will be generated in your browser.</p>
+        </form>
+
+        <div id="auth-error" class="alert alert-error hidden"></div>
+      </div>
+
+      <!-- Algorithms info -->
+      <div class="algo-cards">
+        <div class="algo-card glass-card">
+          <div class="algo-icon aes">AES</div>
+          <h3>AES-256-GCM</h3>
+          <p>Military-grade encryption for your documents</p>
+        </div>
+        <div class="algo-card glass-card">
+          <div class="algo-icon ecc">ECC</div>
+          <h3>ECDH P-256</h3>
+          <p>Elliptic curve key exchange for secure sharing</p>
+        </div>
+        <div class="algo-card glass-card">
+          <div class="algo-icon sha">SHA</div>
+          <h3>SHA-256</h3>
+          <p>Cryptographic hash for integrity verification</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================== DASHBOARD VIEW ===================== -->
+  <main id="view-dashboard" class="view hidden">
+    <div class="container">
+      <div class="view-header">
+        <h2>My Documents</h2>
+        <button class="btn btn-primary" id="btn-go-upload">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload Document
+        </button>
+      </div>
+      <div id="documents-list" class="documents-grid">
+        <div class="empty-state" id="empty-documents">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <h3>No documents yet</h3>
+          <p>Upload your first encrypted document to get started</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================== UPLOAD VIEW ===================== -->
+  <main id="view-upload" class="view hidden">
+    <div class="container">
+      <div class="view-header">
+        <h2>Upload Document</h2>
+      </div>
+      <div class="upload-area glass-card">
+        <div class="upload-dropzone" id="dropzone">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <h3>Drop file here or click to browse</h3>
+          <p>File will be encrypted with AES-256-GCM before upload</p>
+          <input type="file" id="file-input" hidden>
+        </div>
+        <div id="upload-progress" class="upload-progress hidden">
+          <div class="progress-steps">
+            <div class="step" id="step-read"><span class="step-num">1</span> Reading file</div>
+            <div class="step" id="step-hash"><span class="step-num">2</span> Computing SHA-256 hash</div>
+            <div class="step" id="step-encrypt"><span class="step-num">3</span> Encrypting with AES-256-GCM</div>
+            <div class="step" id="step-upload"><span class="step-num">4</span> Uploading ciphertext</div>
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-bar" id="upload-bar"></div>
+          </div>
+          <div id="upload-result" class="hidden"></div>
+        </div>
+      </div>
+
+      <!-- Crypto details panel -->
+      <div id="crypto-details" class="crypto-details glass-card hidden">
+        <h3>🔐 Encryption Details</h3>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <label>Algorithm</label>
+            <span class="mono">AES-256-GCM</span>
+          </div>
+          <div class="detail-item">
+            <label>IV (hex)</label>
+            <span class="mono" id="detail-iv"></span>
+          </div>
+          <div class="detail-item">
+            <label>SHA-256 Hash</label>
+            <span class="mono" id="detail-hash"></span>
+          </div>
+          <div class="detail-item">
+            <label>Original Size</label>
+            <span id="detail-original-size"></span>
+          </div>
+          <div class="detail-item">
+            <label>Encrypted Size</label>
+            <span id="detail-encrypted-size"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================== SHARE MODAL ===================== -->
+  <div id="share-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h3>Share Document</h3>
+        <button class="modal-close" id="share-modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="share-doc-name" class="share-doc-name"></p>
+        <div class="share-info">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>The AES key will be re-encrypted using ECDH key exchange — only the recipient can decrypt.</span>
+        </div>
+        <h4>Select Recipient</h4>
+        <div id="users-list" class="users-list"></div>
+        <div id="share-status" class="hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SECURITY DEMO VIEW ===================== -->
+  <main id="view-security-demo" class="view hidden">
+    <div class="container">
+      <div class="view-header">
+        <h2>🛡️ Security Demonstration</h2>
+        <p class="view-subtitle">Proof that intercepted encrypted files cannot be read</p>
+      </div>
+
+      <!-- Demo controls -->
+      <div class="demo-controls glass-card">
+        <h3>Step 1 — Provide a sample document</h3>
+        <div class="demo-input-row">
+          <textarea id="demo-plaintext" class="demo-textarea" rows="4" placeholder="Type or paste sample text here...">Confidential: Project Alpha budget is $2.4M. Launch date: March 2026. Contact: alice@securevault.io</textarea>
+          <button class="btn btn-primary" id="btn-demo-encrypt">Encrypt & Analyze</button>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div id="demo-results" class="demo-results hidden">
+
+        <!-- Comparison -->
+        <div class="demo-section">
+          <h3>Step 2 — Side-by-Side Comparison</h3>
+          <div class="comparison-grid">
+            <div class="comp-panel glass-card">
+              <div class="comp-header original">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Original Plaintext
+              </div>
+              <pre class="comp-body" id="demo-original"></pre>
+            </div>
+            <div class="comp-panel glass-card">
+              <div class="comp-header encrypted">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Encrypted Ciphertext (what an attacker sees)
+              </div>
+              <pre class="comp-body cipher" id="demo-cipher"></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hex dump -->
+        <div class="demo-section">
+          <h3>Step 3 — Raw Hex Dump of Ciphertext</h3>
+          <div class="hex-dump glass-card">
+            <pre id="demo-hex"></pre>
+          </div>
+        </div>
+
+        <!-- Integrity -->
+        <div class="demo-section">
+          <h3>Step 4 — SHA-256 Integrity Verification</h3>
+          <div class="integrity-panel glass-card">
+            <div class="hash-row">
+              <label>Original Hash:</label>
+              <span class="mono hash-value" id="demo-hash-original"></span>
+            </div>
+            <div class="hash-row">
+              <label>Decrypted Hash:</label>
+              <span class="mono hash-value" id="demo-hash-decrypted"></span>
+            </div>
+            <div class="hash-match" id="demo-hash-match">
+              <span class="badge badge-success">✓ Hashes Match — Integrity Verified</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tamper test -->
+        <div class="demo-section">
+          <h3>Step 5 — Tamper Detection</h3>
+          <p class="demo-desc">Watch what happens when an attacker modifies even a single byte of the ciphertext:</p>
+          <button class="btn btn-danger" id="btn-demo-tamper">Tamper with Ciphertext</button>
+          <div id="tamper-result" class="tamper-result hidden">
+            <div class="tamper-card glass-card error-glow">
+              <span class="badge badge-error">✗ Decryption Failed</span>
+              <p id="tamper-message"></p>
+              <p class="tamper-explanation">AES-GCM's authentication tag detected the modification. The data is rejected entirely — an attacker cannot silently corrupt your documents.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ECDH Demo -->
+        <div class="demo-section">
+          <h3>Step 6 — ECDH Key Exchange Demonstration</h3>
+          <p class="demo-desc">Two users independently derive the same shared secret without ever transmitting it:</p>
+          <button class="btn btn-accent" id="btn-demo-ecdh">Run ECDH Exchange</button>
+          <div id="ecdh-result" class="ecdh-result hidden">
+            <div class="ecdh-grid">
+              <div class="ecdh-party glass-card">
+                <h4>👤 Alice</h4>
+                <label>Private Key (kept secret)</label>
+                <pre class="mono small" id="ecdh-alice-priv"></pre>
+                <label>Public Key (shared openly)</label>
+                <pre class="mono small" id="ecdh-alice-pub"></pre>
+              </div>
+              <div class="ecdh-arrow">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                <span>Exchange Public Keys</span>
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              </div>
+              <div class="ecdh-party glass-card">
+                <h4>👤 Bob</h4>
+                <label>Private Key (kept secret)</label>
+                <pre class="mono small" id="ecdh-bob-priv"></pre>
+                <label>Public Key (shared openly)</label>
+                <pre class="mono small" id="ecdh-bob-pub"></pre>
+              </div>
+            </div>
+            <div class="ecdh-shared glass-card">
+              <h4>Derived Shared Secrets</h4>
+              <div class="hash-row">
+                <label>Alice computes (her private + Bob's public):</label>
+                <span class="mono hash-value" id="ecdh-shared-alice"></span>
+              </div>
+              <div class="hash-row">
+                <label>Bob computes (his private + Alice's public):</label>
+                <span class="mono hash-value" id="ecdh-shared-bob"></span>
+              </div>
+              <div class="hash-match" id="ecdh-match">
+                <span class="badge badge-success">✓ Identical — Both can encrypt/decrypt without ever sharing the key!</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /demo-results -->
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
